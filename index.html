@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coffee books</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE: plain farm ledger, numbers first, friendly for phones
+   IDEA: the burlap pergamino sack tag: one harvest, its in and out
+   PICTURE: key figures and the picking-cost comparison as big bars
+   COLOUR and TYPE: espresso band, cherry red accent, pergamino tan support; Archivo
+   LAYOUT: tab bar, then one column of cards; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110d);--ink:light-dark(#221611,#f1e8de);--mut:light-dark(#6d5d52,#b3a497);--line:light-dark(#e8dfd5,#3a2c23);--card:light-dark(#fbf8f4,#211812);--esp:#2b1b14;--cherry:#c63a2f;--perg:#e3d2b2;--leaf:light-dark(#2f6b45,#7fc79a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--esp);color:#f6ede2;padding:22px max(5vw,16px) 0}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:6px 0 14px;color:#cdb9a6;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#e9dccd;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:500;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(24px,3.4vw,32px);line-height:1.1;font-weight:800;white-space:nowrap}
+.kpi span{color:var(--mut);font-size:14px}
+section{margin-bottom:28px}
+h2{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;font-size:15px}
+.bar{height:22px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cherry)}
+.bar i.in{background:var(--leaf)}.bar i.perg{background:#b08d57}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:13px}
+td.num,th.num{text-align:right}
+.note{background:light-dark(#fff4e6,#2c2016);border-left:4px solid #d99a3a;padding:10px 14px;border-radius:8px;font-size:15px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.ask{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.ask .q{flex:1 1 260px}.ask .who{color:var(--mut);font-size:14px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--cherry);border-color:var(--cherry);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid #d99a3a;outline-offset:2px}
+form{display:grid;gap:14px;max-width:560px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 120px}.seg button.on{background:var(--esp);color:#fff;border-color:var(--esp)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--perg);color:#3b2a1d;white-space:nowrap}
+.muted{color:var(--mut)}.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--esp);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s}#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){.row{grid-template-columns:100px 1fr 90px;font-size:14px}.two{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><h1 id="headline">Coffee books</h1><p id="hsub">Sales, costs and picking for the family coffee.</p>
+<nav id="nav"><a href="#overview">Overview</a><a href="#add">Add entry</a><a href="#missing">Missing info</a><a href="#entries">All entries</a><a href="#settings">Rates</a><a href="#" id="signout" class="hide">Sign out</a></nav></header>
+<main>
+<div id="status" class="note">Loading the books…</div>
+<div id="signin" class="hide"><h2 id="sititle">Sign in</h2><p class="sub">Only family members on the list can get in. First time here? Tap "First time" and pick a password.</p>
+ <form id="sif"><label>Email<input id="siemail" type="email" required autocomplete="email"></label><label>Password<input id="sipw" type="password" required minlength="8" autocomplete="current-password"></label>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" type="submit" id="sibtn">Sign in</button><button type="button" id="sinew">First time</button></div><p class="muted" id="simsg"></p></form></div>
+
+<div id="v-overview" class="view">
+ <div class="kpis" id="kpis"></div>
+ <section><h2>2025 harvest: what we're selling now</h2><p class="sub">Money in and out recorded so far. Growing, picking and Trapiche costs for this harvest have not been entered yet, so this is not profit.</p><div class="rows" id="h25"></div></section>
+ <section><h2>Picking cost per cajuela</h2><p class="sub" id="pcsub"></p><div class="rows" id="pc"></div><div class="note" id="pcnote"></div></section>
+ <section><h2>2026 harvest picking by week</h2><p class="sub">Weeks end on Friday. Melvin's hours are his coffee hours from the Melvin Horas group.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Week ending</th><th class="num">Ulyses cajuelas</th><th class="num">Melvin cajuelas</th><th class="num">Melvin hours</th><th class="num">Melvin ₡ per cajuela</th></tr></thead><tbody id="weeks"></tbody></table></div></section>
+ <section><h2>Farm upkeep (planting and maintenance)</h2><p class="sub">Melvin's coffee hours before November 2026.</p><div class="rows" id="upk"></div></section>
+</div>
+
+<div id="v-add" class="view hide">
+ <h2 id="formtitle">Add an entry</h2><p class="sub" id="formsub">Use the date the money moved or the work was done, even if it was months ago.</p>
+ <form id="f">
+  <div class="seg" id="kindseg"><button type="button" data-k="expense">Expense</button><button type="button" data-k="income">Sale</button><button type="button" data-k="picking">Picking</button><button type="button" data-k="hours">Melvin hours</button></div>
+  <div class="two"><label>Date<input type="date" id="fdate" required></label><label id="lcat">Category<select id="fcat"></select></label></div>
+  <label id="lwho"><span id="whotxt">Paid by</span><input id="fwho" list="people" autocomplete="off"></label>
+  <div class="two" id="moneyrow"><label>Amount<input id="famt" type="number" step="0.01" inputmode="decimal"></label><label>Currency<select id="fcur"><option>CRC</option><option>USD</option></select></label></div>
+  <div class="two" id="qtyrow"><label><span id="qtytxt">Quantity</span><input id="fqty" type="number" step="0.25" inputmode="decimal"></label><label>Unit<input id="funit"></label></div>
+  <label>Harvest<select id="fharv"><option value="2025">2025 harvest (selling now)</option><option value="2026">2026 harvest (picking now)</option><option value="upkeep">Farm upkeep</option></select></label>
+  <label>Note<textarea id="fnote" rows="2" placeholder="Who it was paid to, what it was for"></textarea></label>
+  <label>Your name<input id="fby" list="people" autocomplete="off"></label>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" type="submit" id="fsave">Save entry</button><button type="button" id="fcancel" class="hide">Cancel</button><button type="button" id="fdel" class="hide">Delete</button></div>
+  <p class="muted hide" id="delask">Delete this entry? <button type="button" id="delyes">Yes, delete</button></p>
+ </form>
+ <datalist id="people"><option>Tim</option><option>Walker</option><option>Lina</option><option>Murtha</option><option>Jackson</option><option>Melvin</option><option>Ulyses</option></datalist>
+</div>
+
+<div id="v-missing" class="view hide">
+ <h2>Missing info</h2><p class="sub">Things we know happened but have no date or amount for. Tap Answer to add the entry, or send everyone a reminder in WhatsApp.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><button id="copyrem" class="pri">Copy WhatsApp reminder</button></div>
+ <div id="asks"></div>
+ <h2 style="margin-top:26px">Ask about something else</h2>
+ <form id="af"><label>What's missing?<input id="aq" required placeholder="e.g. Cost of the 10 storage bags"></label><label>Who would know?<input id="awho" list="people"></label><button class="pri" type="submit">Add to the list</button></form>
+ <h2 style="margin-top:26px">Answered</h2><div id="done"></div>
+</div>
+
+<div id="v-entries" class="view hide">
+ <h2>All entries</h2><p class="sub">Newest first. Tap a row to correct it.</p>
+ <label style="max-width:320px;margin-bottom:12px">Search<input id="q" placeholder="Name, category, note"></label>
+ <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Who</th><th class="num">Amount</th><th class="num">Qty</th><th>Note</th></tr></thead><tbody id="elist"></tbody></table></div>
+</div>
+
+<div id="v-settings" class="view hide">
+ <h2>Rates</h2><p class="sub">Used to price hours and cajuelas, and to turn dollars into colones.</p>
+ <form id="sf">
+  <label>Melvin, colones per hour<input id="smel" type="number"></label>
+  <label>Ulyses, colones per cajuela picked<input id="sul" type="number"></label>
+  <label>Colones per US dollar<input id="sfx" type="number" step="0.1"></label>
+  <button class="pri" type="submit">Save rates</button>
+ </form>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const crc=n=>'₡'+Math.round(n||0).toLocaleString('en-US');
+const fmtQ=n=>(n==null||n==='')?'':(+n).toLocaleString('en-US',{maximumFractionDigits:2});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const weekEnd=s=>{const d=pd(s);d.setDate(d.getDate()+((5-d.getDay()+7)%7));return ds(d)};
+const nice=s=>s?pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)};
+const CATS={expense:['Roasting','Trapiche (peel and sort)','Storage bags','Packaging and labels','Transport','Farm supplies','Picking labor','Other'],income:['Sales'],picking:['Picking'],hours:['Picking labor','Maintenance labor']};
+let S={entries:[],asks:[],set:{melvin:3300,ulyses:2000,fx:450}},db=null,kind='expense',editId=null,askId=null;
+const melRate=()=>+S.set.melvin||0, ulRate=()=>+S.set.ulyses||0, fx=()=>+S.set.fx||0;
+const val=e=>e.kind==='hours'?(+e.qty||0)*melRate():(e.cur==='USD'?(+e.amount||0)*fx():(+e.amount||0));
+const bars=(el,items,max)=>{el.innerHTML=items.map(it=>`<div class="row"><span>${esc(it.l)}</span><div class="bar"><i class="${it.c||''}" style="width:${max?Math.max(1,100*it.v/max):0}%"></i></div><span class="num">${esc(it.t??crc(it.v))}</span></div>`).join('')||'<p class="muted">Nothing entered yet.</p>'};
+
+function render(){
+ const E=S.entries;
+ const h25=E.filter(e=>e.harvest==='2025');
+ const inc=h25.filter(e=>e.kind==='income').reduce((a,e)=>a+val(e),0);
+ const costCats={};h25.filter(e=>e.kind==='expense'||e.kind==='hours').forEach(e=>{costCats[e.cat]=(costCats[e.cat]||0)+val(e)});
+ const cost=Object.values(costCats).reduce((a,b)=>a+b,0);
+ const pick=E.filter(e=>e.kind==='picking'), hrs=E.filter(e=>e.kind==='hours');
+ const W={};pick.forEach(e=>{const w=weekEnd(e.date);W[w]=W[w]||{u:0,m:0,h:0};if(/ulys/i.test(e.who))W[w].u+=+e.qty||0;else if(/melvin/i.test(e.who))W[w].m+=+e.qty||0});
+ hrs.filter(e=>e.harvest==='2026').forEach(e=>{const w=weekEnd(e.date);W[w]=W[w]||{u:0,m:0,h:0};W[w].h+=+e.qty||0});
+ const wk=Object.keys(W).sort();
+ let mh=0,mc=0;wk.forEach(w=>{if(W[w].m>0&&W[w].h>0){mh+=W[w].h;mc+=W[w].m}});
+ const melPer=mc?mh*melRate()/mc:0, ulTot=pick.filter(e=>/ulys/i.test(e.who)).reduce((a,e)=>a+(+e.qty||0),0);
+ const open=S.asks.filter(a=>a.status==='open');
+ $('headline').textContent=inc?`2025 harvest: ${crc(inc)} sold, ${crc(cost)} of costs recorded`:'Coffee books';
+ $('hsub').textContent=`${open.length} missing item${open.length===1?'':'s'} still to fill in. Everyone sees the same books.`;
+ $('kpis').innerHTML=[[crc(inc),'Sales recorded, 2025 harvest'],[crc(cost),'Costs recorded, 2025 harvest'],[melPer?crc(melPer):'n/a','Melvin, cost per cajuela picked'],[crc(ulRate()),'Ulyses, cost per cajuela picked']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+ const it=[{l:'Sales',v:inc,c:'in'},...Object.entries(costCats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:k,v}))];
+ bars($('h25'),it,Math.max(...it.map(i=>i.v),1));
+ $('pcsub').textContent=`Melvin at ${crc(melRate())} an hour, counting only weeks with both his picking and his hours (${fmtQ(mh)} hours for ${fmtQ(mc)} cajuelas). Ulyses at the proposed ${crc(ulRate())} a cajuela.`;
+ bars($('pc'),[{l:'Melvin',v:melPer},{l:'Ulyses',v:ulRate(),c:'perg'}],Math.max(melPer,ulRate(),1));
+ $('pcnote').textContent=melPer&&ulRate()?`Melvin's picking costs about ${(melPer/ulRate()).toFixed(1)} times Ulyses's rate. Ulyses has picked ${fmtQ(ulTot)} cajuelas this harvest, which is ${crc(ulTot*ulRate())} at ${crc(ulRate())} each. No payments to him are recorded yet.`:'Not enough data to compare yet.';
+ $('weeks').innerHTML=wk.map(w=>{const r=W[w],p=r.m&&r.h?crc(r.h*melRate()/r.m):(r.m&&!r.h?'hours missing':'');return `<tr><td>${esc(nice(w))}</td><td class="num">${fmtQ(r.u)||''}</td><td class="num">${fmtQ(r.m)||''}</td><td class="num">${fmtQ(r.h)||''}</td><td class="num">${esc(p)}</td></tr>`}).join('');
+ const up=hrs.filter(e=>e.harvest==='upkeep'),uh=up.reduce((a,e)=>a+(+e.qty||0),0);
+ bars($('upk'),uh?[{l:fmtQ(uh)+' hours',v:uh*melRate(),c:'perg'}]:[],uh*melRate()||1);
+ // asks
+ const by=a=>`<div class="card ask"><div class="q">${esc(a.q)}<div class="who">${a.who?'Ask '+esc(a.who):''}${a.answer?' · '+esc(a.answer):''}</div></div>`;
+ $('asks').innerHTML=open.map(a=>by(a).replace(/<\/div>$/,`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-ans="${esc(a.id)}">Answer</button><button data-skip="${esc(a.id)}">Doesn't apply</button></div></div>`)).join('')||'<p class="muted">Nothing missing. Nice.</p>';
+ $('done').innerHTML=S.asks.filter(a=>a.status!=='open').map(by).join('')||'<p class="muted">None yet.</p>';
+ document.querySelector('a[href="#missing"]').textContent=`Missing info (${open.length})`;
+ // entries
+ const q=$('q').value.toLowerCase();
+ const KN={expense:'Expense',income:'Sale',picking:'Picking',hours:'Hours'};
+ $('elist').innerHTML=[...E].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q)).map(e=>`<tr data-id="${esc(e.id)}" style="cursor:pointer"><td>${esc(nice(e.date))}</td><td>${esc(KN[e.kind]||e.kind)}</td><td>${esc(e.cat)}</td><td>${esc(e.who)}</td><td class="num">${e.kind==='hours'?crc(val(e)):e.amount?esc((e.cur==='USD'?'US$':'₡')+(+e.amount).toLocaleString('en-US')):''}</td><td class="num">${esc(fmtQ(e.qty))} ${esc(e.unit||'')}</td><td>${esc(e.note)}</td></tr>`).join('');
+}
+
+function setKind(k){kind=k;document.querySelectorAll('#kindseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ $('fcat').innerHTML=CATS[k].map(c=>`<option>${esc(c)}</option>`).join('');
+ $('whotxt').textContent={expense:'Paid by',income:'Sold by',picking:'Picked by',hours:'Paid by'}[k];
+ $('moneyrow').classList.toggle('hide',k==='picking'||k==='hours');
+ $('qtytxt').textContent=k==='hours'?'Coffee hours':k==='picking'?'Cajuelas':'Quantity (optional)';
+ $('funit').value=k==='hours'?'hours':k==='picking'?'cajuelas':(k==='income'?'200 g bags':'');
+ $('fharv').value=k==='picking'?'2026':k==='hours'?($('fdate').value&&$('fdate').value<'2026-11-01'?'upkeep':'2026'):'2025';
+ if(k==='hours'&&!$('fwho').value)$('fwho').value='Tim';}
+function resetForm(){editId=null;askId=null;$('f').reset();$('fdate').value=today();$('fby').value=localStorage.getItem('cb-name')||'';setKind('expense');$('formtitle').textContent='Add an entry';$('formsub').textContent='Use the date the money moved or the work was done, even if it was months ago.';['fcancel','fdel','delask'].forEach(i=>$(i).classList.add('hide'))}
+function show(){const v=(location.hash||'#overview').slice(1);const ok=['overview','add','missing','entries','settings'].includes(v)?v:'overview';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hide',x.id!=='v-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok))}
+window.addEventListener('hashchange',show);show();resetForm();
+document.querySelectorAll('#kindseg button').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.k)));
+$('fdate').addEventListener('change',()=>{if(kind==='hours')$('fharv').value=$('fdate').value<'2026-11-01'?'upkeep':'2026'});
+$('fcancel').addEventListener('click',()=>{resetForm();location.hash='#entries'});
+$('fdel').addEventListener('click',()=>$('delask').classList.remove('hide'));
+$('delyes').addEventListener('click',async()=>{if(!db||!editId)return;try{{const {error}=await db.from('entries').delete().eq('id',editId);if(error)throw error}toast('Entry deleted');resetForm();location.hash='#entries'}catch(e){toast('Could not delete')}});
+$('f').addEventListener('submit',async ev=>{ev.preventDefault();if(!db){toast('Sign in to save');return}
+ const by=$('fby').value.trim();try{localStorage.setItem('cb-name',by)}catch(e){}
+ const e={date:$('fdate').value,kind,cat:$('fcat').value,who:$('fwho').value.trim(),amount:(kind==='picking'||kind==='hours')?null:($('famt').value===''?null:+$('famt').value),cur:$('fcur').value,qty:$('fqty').value===''?null:+$('fqty').value,unit:$('funit').value.trim(),harvest:$('fharv').value,note:$('fnote').value.trim(),entered_by:by};
+ try{let id=editId;if(id){e.updated_at=new Date().toISOString();const {error}=await db.from('entries').update(e).eq('id',id);if(error)throw error}else{const {data,error}=await db.from('entries').insert(e).select('id').single();if(error)throw error;id=data.id}
+  if(askId){const {error}=await db.from('asks').update({status:'done',entry_id:id,answer:'Answered by '+(by||'someone')+' on '+nice(today())}).eq('id',askId);if(error)throw error}
+  await load();
+  toast(editId?'Changes saved':'Entry saved');resetForm();location.hash=askId?'#missing':'#overview'}catch(err){toast('Could not save, try again')}});
+$('elist').addEventListener('click',ev=>{const tr=ev.target.closest('tr[data-id]');if(!tr)return;const e=S.entries.find(x=>x.id===tr.dataset.id);if(!e)return;
+ resetForm();editId=e.id;setKind(e.kind);$('fdate').value=e.date||'';$('fcat').value=e.cat;$('fwho').value=e.who||'';$('famt').value=e.amount??'';$('fcur').value=e.cur||'CRC';$('fqty').value=e.qty??'';$('funit').value=e.unit||'';$('fharv').value=e.harvest||'2025';$('fnote').value=e.note||'';
+ $('formtitle').textContent='Correct an entry';$('formsub').textContent='Entered by '+(e.by||'unknown')+'.';$('fcancel').classList.remove('hide');$('fdel').classList.remove('hide');location.hash='#add'});
+$('q').addEventListener('input',render);
+$('asks').addEventListener('click',async ev=>{const a=ev.target.closest('[data-ans]'),s=ev.target.closest('[data-skip]');
+ if(a){const k=S.asks.find(x=>x.id===a.dataset.ans);resetForm();askId=k.id;if(k.kind)setKind(k.kind);if(k.cat)$('fcat').value=k.cat;$('formtitle').textContent='Answer: '+k.q;$('formsub').textContent='Add the date, amount and who paid. Add more entries later if there were several.';$('fcancel').classList.remove('hide');location.hash='#add'}
+ if(s&&db){const {error}=await db.from('asks').update({status:'skip',answer:'Marked as not applying'}).eq('id',s.dataset.skip);toast(error?'Could not save':'Marked');load()}});
+$('af').addEventListener('submit',async ev=>{ev.preventDefault();if(!db)return;const {error}=await db.from('asks').insert({q:$('aq').value.trim(),who:$('awho').value.trim(),status:'open'});if(error){toast('Could not save');return}$('af').reset();toast('Added to the list');load()});
+$('copyrem').addEventListener('click',async()=>{const open=S.asks.filter(a=>a.status==='open');const g={};open.forEach(a=>{(g[a.who||'Anyone']=g[a.who||'Anyone']||[]).push(a.q)});
+ const t='Coffee books: we still need dates and amounts for these. Please add them in Coffee books ('+location.origin+location.pathname+') (Missing info tab), or reply here.\n\n'+Object.entries(g).map(([w,qs])=>w+':\n'+qs.map(q=>'• '+q).join('\n')).join('\n\n');
+ try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in WhatsApp')}catch(e){toast('Copy was blocked by the browser')}});
+$('sf').addEventListener('submit',async ev=>{ev.preventDefault();if(!db)return;const {error}=await db.from('settings').update({melvin_rate:+$('smel').value,ulyses_rate:+$('sul').value,fx:+$('sfx').value}).eq('id',1);toast(error?'Could not save':'Rates saved');load()});
+
+async function load(){
+ const [a,b,c]=await Promise.all([db.from('entries').select('*'),db.from('asks').select('*').order('created_at'),db.from('settings').select('*').eq('id',1).maybeSingle()]);
+ if(a.error||b.error){$('status').classList.remove('hide');$('status').textContent='Could not load the books. If you just signed in, ask Tim to add your email to the members list.';return}
+ S.entries=a.data.map(r=>({...r,by:r.entered_by,at:r.created_at}));
+ S.asks=b.data.map(r=>({...r,at:r.created_at,entry:r.entry_id}));
+ if(c.data)S.set={melvin:+c.data.melvin_rate,ulyses:+c.data.ulyses_rate,fx:+c.data.fx};
+ $('smel').value=S.set.melvin;$('sul').value=S.set.ulyses;$('sfx').value=S.set.fx;
+ $('status').classList.add('hide');render()}
+let timer=null;const soon=()=>{clearTimeout(timer);timer=setTimeout(load,300)};
+(async()=>{
+ const C=window.COFFEE_CONFIG||{};
+ if(!window.supabase||!C.url||!C.key){$('status').textContent='This copy is not connected to a database yet.';return}
+ db=window.supabase.createClient(C.url,C.key);
+ const start=async()=>{$('signin').classList.add('hide');$('signout').classList.remove('hide');$('status').textContent='Loading the books…';await load();
+  db.channel('books').on('postgres_changes',{event:'*',schema:'public'},soon).subscribe()};
+ const {data:{session}}=await db.auth.getSession();
+ if(session)start();else{$('status').classList.add('hide');document.querySelectorAll('.view').forEach(v=>v.classList.add('hide'));$('signin').classList.remove('hide')}
+ db.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_IN'&&se&&$('signout').classList.contains('hide')){show();start()}});
+ let newUser=false;
+ $('sinew').addEventListener('click',()=>{newUser=!newUser;$('sititle').textContent=newUser?'Create your password':'Sign in';$('sibtn').textContent=newUser?'Create account':'Sign in';$('sinew').textContent=newUser?'I already have one':'First time';$('sipw').autocomplete=newUser?'new-password':'current-password'});
+ $('sif').addEventListener('submit',async ev=>{ev.preventDefault();const email=$('siemail').value.trim(),password=$('sipw').value;$('simsg').textContent='';
+  const r=newUser?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
+  if(r.error){$('simsg').textContent=newUser?'Could not create the account: '+r.error.message:'Wrong email or password. Forgot it? Ask Tim to reset it.';return}
+  if(!r.data.session){$('simsg').textContent='Account created. Check your email to confirm it, then sign in.';return}});
+ $('signout').addEventListener('click',async ev=>{ev.preventDefault();await db.auth.signOut();location.reload()});
+})();
+}
+</script>
+</body></html>
