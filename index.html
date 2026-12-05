@@ -218,10 +218,10 @@ let timer=null;const soon=()=>{clearTimeout(timer);timer=setTimeout(load,300)};
  const C=window.COFFEE_CONFIG||{};
  if(!window.supabase||!C.url||!C.key){$('status').textContent='This copy is not connected to a database yet.';return}
  db=window.supabase.createClient(C.url,C.key);
- const start=async()=>{$('signin').classList.add('hide');$('signout').classList.remove('hide');$('status').textContent='Loading the books…';await load();
+ const start=async()=>{$('signin').classList.add('hide');$('nav').classList.remove('hide');show();$('signout').classList.remove('hide');$('status').textContent='Loading the books…';await load();
   db.channel('books').on('postgres_changes',{event:'*',schema:'public'},soon).subscribe()};
  const {data:{session}}=await db.auth.getSession();
- if(session)start();else{$('status').classList.add('hide');document.querySelectorAll('.view').forEach(v=>v.classList.add('hide'));$('signin').classList.remove('hide')}
+ if(session)start();else{$('nav').classList.add('hide');$('status').classList.add('hide');document.querySelectorAll('.view').forEach(v=>v.classList.add('hide'));$('signin').classList.remove('hide')}
  db.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_IN'&&se&&$('signout').classList.contains('hide')){show();start()}});
  let newUser=false;
  $('sinew').addEventListener('click',()=>{newUser=!newUser;$('sititle').textContent=newUser?'Create your password':'Sign in';$('sibtn').textContent=newUser?'Create account':'Sign in';$('sinew').textContent=newUser?'I already have one':'First time';$('sipw').autocomplete=newUser?'new-password':'current-password'});
